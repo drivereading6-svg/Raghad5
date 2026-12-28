@@ -21,7 +21,11 @@ input,select{width:100%;padding:12px;font-size:17px;margin:6px 0;border-radius:1
 .right{right:0}.left{left:0}
 #splash{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#8e24aa,#ec407a);color:#fff;font-size:42px;font-weight:bold;text-align:center;transition:opacity 1s}
 #splash small{font-size:34px;margin-top:15px}
-@media print{button,select,.side,#splash,.corner,#bgSlide,#bgShade{display:none}body{padding:15px;background:#fff}}
+@media print{
+button,select,.side,#splash,.corner,#bgSlide,#bgShade{display:none}
+body{padding:90px 55px 70px;background:#fff url("90bc2c2fa10a93bf1714cda1c5839f35.jpg") center/100% 100% no-repeat fixed;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.card{background:rgba(255,255,255,.75)}
+}
 </style></head><body>
 <div id="bgSlide"></div><div id="bgShade"></div>
 <img class="corner" id="cLove"><img class="corner" id="cHer">
@@ -135,23 +139,24 @@ function renderFull(){fullList.innerHTML=data.map(d=>`
 <div class="total">الإجمالي: ${total(d)} قطعة</div></div>`).join("")}
 picker("calc","calcBox");picker("edit","editBox");picker("single","singleBox");
 
-// ربط الصور
-const P={
-bg:["6698f36367f8cc5f24e6317925daffc0.jpg","6751d2db0cb6a42ea36d8d5ed49c5005.jpg","f58d16570763000faa5aa5d89a9eedec.jpg"],
-love:["08536cdc87f2cda84bcb2b2be440ba39.jpg","5bdba6539ed6c55e5c198edbdd7e4707.jpg","67537749415ddca505119c395a78cc1b.jpg","906b3464d88c6d601ceb07061dcfea43.jpg"],
-her:["08536cdc87f2cda84bcb2b2be440ba39.jpg","192126e915b7e0a451838a78e6398768.jpg","23a537cbd5048ec86e11217b77bcf466.jpg"],
-grad:["09f78d847cb2b8040a1fb6ef61668963.jpg","9aad3610c3f4fd57d62cf947c4e65d78.jpg","cbea503bdb21c950c14cdc5dfb25dad1.jpg"],
-general:["192126e915b7e0a451838a78e6398768.jpg","23a537cbd5048ec86e11217b77bcf466.jpg","a3f84036ac0ff5d631befdaa444f6858.jpg","ce21c92ce7fd5b3299b8e4b37ac716bf.jpg","d9d3154940bc113556109298955a8836.jpg"]
-};
-function rotate(el,folder,sec){let list=P[folder].map(f=>folder+"/"+f),i=0;el.src=list[0];
+// ربط الصور تلقائياً
+const repo="drivereading6-svg/Raghad5";
+async function pics(folder){
+const r=await fetch(`https://api.github.com/repos/${repo}/contents/${folder}`);
+const d=await r.json();
+return d.filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.name)).map(f=>folder+"/"+f.name);
+}
+function rotate(el,list,sec){if(!list.length)return;let i=0;el.src=list[0];
 setInterval(()=>{i=(i+1)%list.length;el.style.opacity=0;
 setTimeout(()=>{el.src=list[i];el.style.opacity=1},800)},sec*1000)}
-let bgList=P.bg.map(f=>"bg/"+f),bi=0,b=document.getElementById("bgSlide");
-b.style.backgroundImage=`url(${bgList[0]})`;
+(async()=>{
+let bgList=await pics("bg"),bi=0,b=document.getElementById("bgSlide");
+if(bgList.length){b.style.backgroundImage=`url(${bgList[0]})`;
 setInterval(()=>{bi=(bi+1)%bgList.length;b.style.opacity=0;
-setTimeout(()=>{b.style.backgroundImage=`url(${bgList[bi]})`;b.style.opacity=1},1500)},6000);
-rotate(document.getElementById("cLove"),"love",4);
-rotate(document.getElementById("cHer"),"her",5);
-rotate(document.getElementById("cGrad"),"grad",6);
-rotate(document.getElementById("cGeneral"),"general",7);
+setTimeout(()=>{b.style.backgroundImage=`url(${bgList[bi]})`;b.style.opacity=1},1500)},6000);}
+rotate(document.getElementById("cLove"),await pics("love"),4);
+rotate(document.getElementById("cHer"),await pics("her"),5);
+rotate(document.getElementById("cGrad"),await pics("grad"),6);
+rotate(document.getElementById("cGeneral"),await pics("general"),7);
+})();
 </script></body></html>
