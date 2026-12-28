@@ -7,7 +7,8 @@ body{font-family:sans-serif;margin:0;padding:15px 50px;color:#4a145a;background:
 h1{text-align:center;color:#7b1fa2;text-shadow:0 2px #fff}
 button{background:linear-gradient(90deg,#8e24aa,#ec407a);color:#fff;border:0;padding:14px;border-radius:16px;font-size:17px;width:100%;margin:6px 0;box-shadow:0 4px 10px #d81b6033}
 .card{background:#ffffffd9;border:2px solid #f8bbd0;border-radius:18px;padding:14px;margin:10px 0}
-.pic{width:80px;height:80px;background:linear-gradient(145deg,#e1bee7,#f8bbd0);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.pic{width:80px;height:80px;background:linear-gradient(145deg,#e1bee7,#f8bbd0);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}
+.pic img{width:80px;height:80px;object-fit:cover}
 input,select{width:100%;padding:12px;font-size:17px;margin:6px 0;border-radius:12px;border:2px solid #ce93d8;background:#fff;box-sizing:border-box}
 .num{width:80px;text-align:center}.total{font-weight:bold;color:#c2185b;font-size:19px}
 .hide{display:none}
@@ -39,7 +40,6 @@ input,select{width:100%;padding:12px;font-size:17px;margin:6px 0;border-radius:1
 setTimeout(()=>{let s=document.getElementById('splash');s.style.opacity=0;setTimeout(()=>s.remove(),1000)},2200);
 let data=[];
 function add(company,group,section,name){data.push({company,group,section,name,cartons:0,per:0,loose:0})}
-// گارنيه: شركة ← قسم ← ايتم
 ["حليب اللوز","الزيتون الأسطوري","فوائد العسل","ماء الأرز","الفحم الأسود","الخروع واللوز","الأفوكادو والشيا","ماء العنب"]
 .forEach(x=>{add("گارنيه","گارنيه","شامبو",x);add("گارنيه","گارنيه","بلسم",x)});
 ["حليب اللوز","ماء العنب","الزيتون الأسطوري","الأفوكادو والشيا","ماء الأرز","الفحم الأسود","فوائد العسل"]
@@ -49,7 +49,6 @@ function add(company,group,section,name){data.push({company,group,section,name,c
 ["وردي","أزرق","أصفر","وردي ضاغطة","أبيض"].forEach(c=>
 ["كبير","وسط","صغير"].forEach(s=>add("گارنيه","گارنيه","مزيل",c+" "+s)));
 add("گارنيه","گارنيه","أصباغ","أصباغ");
-// كوزمو: شركة ← Cosmal Cure / حجاب ← قسم ← لون
 ["شامبو","بلسم","كريم","ماسك","تيوب بديل زيت"].forEach(sec=>
 ["بنفسجي","أزرق","وردي","أخضر"].forEach(c=>add("كوزمو","Cosmal Cure",sec,c)));
 add("كوزمو","Cosmal Cure","شامبو","أخضر فاتح");
@@ -59,6 +58,34 @@ add("كوزمو","Cosmal Cure","شامبو","ضد القشرة رصاصي");
 .forEach(sec=>add("كوزمو","حجاب",sec,"حجاب"));
 add("كوزمو","Soft Wave","بالغين","Soft Wave بالغين");
 add("كوزمو","Soft Wave","Kids","Soft Wave Kids أطفال");
+function picFor(d){
+ let c={'وردي':'احمر','بنفسجي':'بنفسجي','أزرق':'ازرق','أخضر':'اخضر'}[d.name];
+ let g={'حليب اللوز':'حليب','الزيتون الأسطوري':'زيتون','فوائد العسل':'عسل','ماء الأرز':'رز','الفحم الأسود':'اسود موازن','الأفوكادو والشيا':'افوكادو','ماء العنب':'عنب'}[d.name];
+ let f='';
+ if(d.company=='گارنيه'){
+  if(d.section=='أصباغ')f='أصباغ گارنيه.jpg';
+  else if(d.section=='ماسك')f='ماسك حمام زيتي '+({'زبدة الكاكاو':'كاكاو'}[d.name]||d.name)+'.jpg';
+  else if(d.section=='مزيل'){
+   if(d.name.startsWith('وردي ضاغطة'))f='مزيل وردي ضاغطة كبير متوسط صغير.jpg';
+   else if(d.name=='أزرق وسط')f='مويل ازرق متوسط.jpg';
+   else f='مزيل '+d.name.replace('أزرق','ازرق').replace('وسط','متوسط')+'.jpg';
+  }
+  else if(d.name=='الخروع واللوز')f=d.section=='كريم'?'كريم احمر.jpg':d.section+' أحمر زيت الخروع.jpg';
+  else if(d.section=='شامبو'&&d.name=='ماء العنب')f='شاملو عنب.jpg';
+  else f=d.section+' '+g+'.jpg';
+ }else if(d.group=='حجاب'){
+  f=d.section=='تيوب بديل زيت'?'بديل زيت حجاب.jpg':
+    d.section=='عطر شعر'?'معطر شعر حجاب.jpg':d.section+' حجاب.jpg';
+ }else if(d.group=='Soft Wave'){
+  f=d.section=='Kids'?'SOFT WAVE CHILD اطفال.jpg':'SOFT WAVE NATURAL ADULT.jpg';
+ }else if(d.group=='Cosmal Cure'){
+  if(d.name=='أخضر فاتح')f=d.section=='شامبو'?'شامبو احضر فاتح تساقط.jpg':'بلسم أخضر فاتح تساقط.jpg';
+  else if(d.name=='ضد القشرة رصاصي')f='شامبو رصاصي ضد القشرة.jpg';
+  else if(d.section=='تيوب بديل زيت')f='بديل زيت '+c+'.jpg';
+  else f=d.section+' '+c+'.jpg';
+ }
+ return f?`<img src="${encodeURI(f)}" onerror="this.outerHTML='🧴'">`:'🧴';
+}
 function uniq(a){return[...new Set(a)]}
 function total(d){return d.cartons*d.per+d.loose}
 function show(id){["home","calc","full","edit","single"].forEach(x=>
@@ -85,7 +112,7 @@ document.getElementById(p+"Item").innerHTML=data.filter(d=>d.company==v.c&&d.gro
 .map(d=>`<option>${d.name}</option>`).join("");renderBox(p,b)}
 function current(p){let v=vals(p);return data.find(d=>d.company==v.c&&d.group==v.g&&d.section==v.s&&d.name==v.n)}
 function renderBox(p,b){let d=current(p);if(!d)return;let i=data.indexOf(d);
-let head=`<div class="card"><div class="pic">🧴</div>
+let head=`<div class="card"><div class="pic">${picFor(d)}</div>
 <b>${d.company} ← ${d.group} ← ${d.section} ← ${d.name}</b><br>`;
 if(p=="single"){document.getElementById(b).innerHTML=head+
 `كراتين: ${d.cartons} × قطع الكارتون: ${d.per} + مفردة: ${d.loose}
@@ -97,7 +124,7 @@ document.getElementById(b).innerHTML=head+`
 <div class="total">الإجمالي: ${d.cartons} × ${d.per} + ${d.loose} = ${total(d)} قطعة</div></div>`;
 }
 function renderFull(){fullList.innerHTML=data.map(d=>`
-<div class="card"><div class="pic">🧴</div>
+<div class="card"><div class="pic">${picFor(d)}</div>
 <b>${d.company} ← ${d.group} ← ${d.section} ← ${d.name}</b><br>
 كراتين: ${d.cartons} × قطع الكارتون: ${d.per} | مفردة: ${d.loose}
 <div class="total">الإجمالي: ${total(d)} قطعة</div></div>`).join("")}
