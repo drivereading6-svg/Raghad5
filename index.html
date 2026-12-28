@@ -135,25 +135,23 @@ function renderFull(){fullList.innerHTML=data.map(d=>`
 <div class="total">الإجمالي: ${total(d)} قطعة</div></div>`).join("")}
 picker("calc","calcBox");picker("edit","editBox");picker("single","singleBox");
 
-const repo="drivereading6-sgv/Raghad5";
-async function pics(folder){
-const r=await fetch(`https://api.github.com/repos/${repo}/contents/${folder}`);
-const d=await r.json();
-return d.filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.name)).map(f=>f.download_url);
-}
-function rotate(el,list,sec){
-if(!list.length)return;let i=0;el.src=list[0];
+// ربط الصور
+const P={
+bg:["6698f36367f8cc5f24e6317925daffc0.jpg","6751d2db0cb6a42ea36d8d5ed49c5005.jpg","f58d16570763000faa5aa5d89a9eedec.jpg"],
+love:["08536cdc87f2cda84bcb2b2be440ba39.jpg","5bdba6539ed6c55e5c198edbdd7e4707.jpg","67537749415ddca505119c395a78cc1b.jpg","906b3464d88c6d601ceb07061dcfea43.jpg"],
+her:["08536cdc87f2cda84bcb2b2be440ba39.jpg","192126e915b7e0a451838a78e6398768.jpg","23a537cbd5048ec86e11217b77bcf466.jpg"],
+grad:["09f78d847cb2b8040a1fb6ef61668963.jpg","9aad3610c3f4fd57d62cf947c4e65d78.jpg","cbea503bdb21c950c14cdc5dfb25dad1.jpg"],
+general:["192126e915b7e0a451838a78e6398768.jpg","23a537cbd5048ec86e11217b77bcf466.jpg","a3f84036ac0ff5d631befdaa444f6858.jpg","ce21c92ce7fd5b3299b8e4b37ac716bf.jpg","d9d3154940bc113556109298955a8836.jpg"]
+};
+function rotate(el,folder,sec){let list=P[folder].map(f=>folder+"/"+f),i=0;el.src=list[0];
 setInterval(()=>{i=(i+1)%list.length;el.style.opacity=0;
-setTimeout(()=>{el.src=list[i];el.style.opacity=1},800)},sec*1000);
-}
-(async()=>{
-const bg=await pics("bg");let i=0;const b=document.getElementById("bgSlide");
-if(bg.length){b.style.backgroundImage=`url(${bg[0]})`;
-setInterval(()=>{i=(i+1)%bg.length;b.style.opacity=0;
-setTimeout(()=>{b.style.backgroundImage=`url(${bg[i]})`;b.style.opacity=1},1500)},6000);}
-rotate(document.getElementById("cLove"),await pics("love"),4);
-rotate(document.getElementById("cHer"),await pics("her"),5);
-rotate(document.getElementById("cGrad"),await pics("grad"),6);
-rotate(document.getElementById("cGeneral"),await pics("general"),7);
-})();
+setTimeout(()=>{el.src=list[i];el.style.opacity=1},800)},sec*1000)}
+let bgList=P.bg.map(f=>"bg/"+f),bi=0,b=document.getElementById("bgSlide");
+b.style.backgroundImage=`url(${bgList[0]})`;
+setInterval(()=>{bi=(bi+1)%bgList.length;b.style.opacity=0;
+setTimeout(()=>{b.style.backgroundImage=`url(${bgList[bi]})`;b.style.opacity=1},1500)},6000);
+rotate(document.getElementById("cLove"),"love",4);
+rotate(document.getElementById("cHer"),"her",5);
+rotate(document.getElementById("cGrad"),"grad",6);
+rotate(document.getElementById("cGeneral"),"general",7);
 </script></body></html>
