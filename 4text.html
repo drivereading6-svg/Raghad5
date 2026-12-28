@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>موقع الجرد</title>
+<style>
+body{font-family:sans-serif;margin:0;padding:15px 50px;color:#4a145a;background:linear-gradient(160deg,#f3e8ff,#ffe4f1 55%,#ffd6ec)}
+h1{text-align:center;color:#7b1fa2;text-shadow:0 2px #fff}
+button{background:linear-gradient(90deg,#8e24aa,#ec407a);color:#fff;border:0;padding:14px;border-radius:16px;font-size:17px;width:100%;margin:6px 0;box-shadow:0 4px 10px #d81b6033}
+.card{background:#ffffffd9;border:2px solid #f8bbd0;border-radius:18px;padding:14px;margin:10px 0}
+.pic{width:80px;height:80px;background:linear-gradient(145deg,#e1bee7,#f8bbd0);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px}
+input,select{width:100%;padding:12px;font-size:17px;margin:6px 0;border-radius:12px;border:2px solid #ce93d8;background:#fff;box-sizing:border-box}
+.num{width:80px;text-align:center}.total{font-weight:bold;color:#c2185b;font-size:19px}
+.hide{display:none}
+.side{position:fixed;top:0;height:100%;width:42px;font-size:27px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:none}
+.right{right:0}.left{left:0}
+#splash{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#8e24aa,#ec407a);color:#fff;font-size:42px;font-weight:bold;text-align:center;transition:opacity 1s}
+#splash small{font-size:34px;margin-top:15px}
+@media print{button,select,.side,#splash{display:none}body{padding:15px;background:#fff}}
+</style></head><body>
+<div id="splash">احبج رغودة 💗<small>🌸🏍️💜</small></div>
+<div class="side right"><span>🌸</span><span>🏍️</span><span>🌷</span><span>💜</span><span>🌺</span><span>🏁</span></div>
+<div class="side left"><span>💗</span><span>🌹</span><span>🏍️</span><span>🌸</span><span>🪖</span><span>🌷</span></div>
+<h1>موقع الجرد</h1>
+<div id="home">
+<button onclick="show('calc')">1- حاسبة الايتمات</button>
+<button onclick="show('full');renderFull()">2- الجرد الكامل</button>
+<button onclick="show('edit')">3- تعديل الجرد</button>
+<button onclick="show('single')">4- جرد مفرد</button>
+</div>
+<div id="calc" class="hide"><button onclick="show('home')">رجوع</button>
+<div id="calcPick"></div><div id="calcBox"></div></div>
+<div id="full" class="hide"><button onclick="show('home')">رجوع</button>
+<button onclick="window.print()">إنتاج PDF</button><div id="fullList"></div></div>
+<div id="edit" class="hide"><button onclick="show('home')">رجوع</button>
+<div id="editPick"></div><div id="editBox"></div></div>
+<div id="single" class="hide"><button onclick="show('home')">رجوع</button>
+<div id="singlePick"></div><div id="singleBox"></div></div>
+<script>
+setTimeout(()=>{let s=document.getElementById('splash');s.style.opacity=0;setTimeout(()=>s.remove(),1000)},2200);
+let data=[];
+function add(company,group,section,name){data.push({company,group,section,name,cartons:0,per:0,loose:0})}
+// گارنيه: شركة ← قسم ← ايتم
+["حليب اللوز","الزيتون الأسطوري","فوائد العسل","ماء الأرز","الفحم الأسود","الخروع واللوز","الأفوكادو والشيا","ماء العنب"]
+.forEach(x=>{add("گارنيه","گارنيه","شامبو",x);add("گارنيه","گارنيه","بلسم",x)});
+["حليب اللوز","ماء العنب","الزيتون الأسطوري","الأفوكادو والشيا","ماء الأرز","الفحم الأسود","فوائد العسل"]
+.forEach(x=>add("گارنيه","گارنيه","كريم",x));
+["البابايا","الموز","جوز الهند","الصبار","زبدة الكاكاو","الكيوي"]
+.forEach(x=>add("گارنيه","گارنيه","ماسك",x));
+["وردي","أزرق","أصفر","وردي ضاغطة","أبيض"].forEach(c=>
+["كبير","وسط","صغير"].forEach(s=>add("گارنيه","گارنيه","مزيل",c+" "+s)));
+add("گارنيه","گارنيه","أصباغ","أصباغ");
+// كوزمو: شركة ← Cosmal Cure / حجاب ← قسم ← لون
+["شامبو","بلسم","كريم","ماسك","تيوب بديل زيت"].forEach(sec=>
+["بنفسجي","أزرق","وردي","أخضر"].forEach(c=>add("كوزمو","Cosmal Cure",sec,c)));
+add("كوزمو","Cosmal Cure","شامبو","أخضر فاتح");
+add("كوزمو","Cosmal Cure","بلسم","أخضر فاتح");
+add("كوزمو","Cosmal Cure","شامبو","ضد القشرة رصاصي");
+["شامبو","بلسم","كريم","ماسك","تيوب بديل زيت","عطر شعر"]
+.forEach(sec=>add("كوزمو","حجاب",sec,"حجاب"));
+add("كوزمو","Soft Wave","بالغين","Soft Wave بالغين");
+add("كوزمو","Soft Wave","Kids","Soft Wave Kids أطفال");
+function uniq(a){return[...new Set(a)]}
+function total(d){return d.cartons*d.per+d.loose}
+function show(id){["home","calc","full","edit","single"].forEach(x=>
+document.getElementById(x).classList.toggle("hide",x!=id))}
+function picker(prefix,boxId){
+document.getElementById(prefix+"Pick").innerHTML=`
+<select id="${prefix}Company" onchange="fillGroup('${prefix}','${boxId}')">
+<option value="">اختر الشركة</option><option>گارنيه</option><option>كوزمو</option></select>
+<select id="${prefix}Group" onchange="fillSection('${prefix}','${boxId}')"></select>
+<select id="${prefix}Section" onchange="fillItem('${prefix}','${boxId}')"></select>
+<select id="${prefix}Item" onchange="renderBox('${prefix}','${boxId}')"></select>`;
+}
+function vals(p){return{c:document.getElementById(p+"Company").value,
+g:document.getElementById(p+"Group").value,s:document.getElementById(p+"Section").value,
+n:document.getElementById(p+"Item").value}}
+function fillGroup(p,b){let c=vals(p).c;
+document.getElementById(p+"Group").innerHTML=uniq(data.filter(d=>d.company==c).map(d=>d.group))
+.map(x=>`<option>${x}</option>`).join("");fillSection(p,b)}
+function fillSection(p,b){let v=vals(p);
+document.getElementById(p+"Section").innerHTML=uniq(data.filter(d=>d.company==v.c&&d.group==v.g).map(d=>d.section))
+.map(x=>`<option>${x}</option>`).join("");fillItem(p,b)}
+function fillItem(p,b){let v=vals(p);
+document.getElementById(p+"Item").innerHTML=data.filter(d=>d.company==v.c&&d.group==v.g&&d.section==v.s)
+.map(d=>`<option>${d.name}</option>`).join("");renderBox(p,b)}
+function current(p){let v=vals(p);return data.find(d=>d.company==v.c&&d.group==v.g&&d.section==v.s&&d.name==v.n)}
+function renderBox(p,b){let d=current(p);if(!d)return;let i=data.indexOf(d);
+let head=`<div class="card"><div class="pic">🧴</div>
+<b>${d.company} ← ${d.group} ← ${d.section} ← ${d.name}</b><br>`;
+if(p=="single"){document.getElementById(b).innerHTML=head+
+`كراتين: ${d.cartons} × قطع الكارتون: ${d.per} + مفردة: ${d.loose}
+<div class="total">الإجمالي: ${total(d)} قطعة</div></div>`;return}
+document.getElementById(b).innerHTML=head+`
+كراتين <input class="num" type="number" value="${d.cartons}" onchange="data[${i}].cartons=+this.value;renderBox('${p}','${b}')">
+× قطع الكارتون <input class="num" type="number" value="${d.per}" onchange="data[${i}].per=+this.value;renderBox('${p}','${b}')">
++ مفردة <input class="num" type="number" value="${d.loose}" onchange="data[${i}].loose=+this.value;renderBox('${p}','${b}')">
+<div class="total">الإجمالي: ${d.cartons} × ${d.per} + ${d.loose} = ${total(d)} قطعة</div></div>`;
+}
+function renderFull(){fullList.innerHTML=data.map(d=>`
+<div class="card"><div class="pic">🧴</div>
+<b>${d.company} ← ${d.group} ← ${d.section} ← ${d.name}</b><br>
+كراتين: ${d.cartons} × قطع الكارتون: ${d.per} | مفردة: ${d.loose}
+<div class="total">الإجمالي: ${total(d)} قطعة</div></div>`).join("")}
+picker("calc","calcBox");picker("edit","editBox");picker("single","singleBox");
+</script></body></html>
