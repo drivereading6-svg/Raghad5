@@ -23,7 +23,7 @@ input,select{width:100%;padding:12px;font-size:17px;margin:6px 0;border-radius:1
 #splash{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#8e24aa,#ec407a);color:#fff;font-size:42px;font-weight:bold;text-align:center;transition:opacity 1s}
 #splash small{font-size:34px;margin-top:15px}
 @media print{
-button,select,.side,#splash,.corner,#bgSlide,#bgShade{display:none}
+button,select,.side,#splash,.corner,#bgSlide,#bgShade,input[type=file]{display:none}
 body{padding:90px 55px 70px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #pdfBg{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 .card{background:rgba(255,255,255,.75)}
@@ -39,14 +39,22 @@ body{padding:90px 55px 70px;background:#fff;-webkit-print-color-adjust:exact;pri
 <h1>موقع الجرد</h1>
 <div id="home">
 <button onclick="show('calc')">1- حاسبة الايتمات</button>
-<button onclick="show('full');renderFull()">2- الجرد الكامل</button>
+<button onclick="show('full');renderFull('done')">2- الجرد الكامل</button>
 <button onclick="show('edit')">3- تعديل الجرد</button>
 <button onclick="show('single')">4- جرد مفرد</button>
+<button onclick="exportJSON()">5- تنزيل ملف JSON للجرد</button>
+<button onclick="document.getElementById('jsonFile').click()">6- استيراد ملف JSON</button>
+<input type="file" id="jsonFile" accept=".json,application/json" class="hide" onchange="importJSON(this)">
+<button onclick="if(confirm('متأكد تصفر كل الجرد؟')){localStorage.removeItem('jardData');location.reload()}">7- تصفير الجرد</button>
 </div>
 <div id="calc" class="hide"><button onclick="show('home')">رجوع</button>
 <div id="calcPick"></div><div id="calcBox"></div></div>
 <div id="full" class="hide"><button onclick="show('home')">رجوع</button>
-<button onclick="window.print()">إنتاج PDF</button><div id="fullList"></div></div>
+<button onclick="renderFull('done')">عرض اللي تم جرده فقط</button>
+<button onclick="renderFull('all')">عرض الكل، اللي تم واللي ما تم</button>
+<button onclick="printFull('done')">إنتاج PDF: اللي تم جرده فقط</button>
+<button onclick="printFull('all')">إنتاج PDF: الكل، واللي ما تم يبقى مصفر</button>
+<div id="fullList"></div></div>
 <div id="edit" class="hide"><button onclick="show('home')">رجوع</button>
 <div id="editPick"></div><div id="editBox"></div></div>
 <div id="single" class="hide"><button onclick="show('home')">رجوع</button>
@@ -73,6 +81,22 @@ add("كوزمو","Cosmal Cure","شامبو","ضد القشرة رصاصي");
 .forEach(sec=>add("كوزمو","حجاب",sec,"حجاب"));
 add("كوزمو","Soft Wave","بالغين","Soft Wave بالغين");
 add("كوزمو","Soft Wave","Kids","Soft Wave Kids أطفال");
+
+// ذاكرة JSON
+function saveData(){localStorage.setItem('jardData',JSON.stringify(data))}
+function loadData(arr){if(!Array.isArray(arr))return;
+arr.forEach(s=>{let d=data.find(x=>x.company==s.company&&x.group==s.group&&x.section==s.section&&x.name==s.name);
+if(d){d.cartons=+s.cartons||0;d.per=+s.per||0;d.loose=+s.loose||0}});saveData()}
+try{loadData(JSON.parse(localStorage.getItem('jardData')||'[]'))}catch(e){}
+function exportJSON(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='jard.json';a.click();URL.revokeObjectURL(a.href)}
+function importJSON(input){let f=input.files[0];if(!f)return;
+let r=new FileReader();r.onload=()=>{try{loadData(JSON.parse(r.result));
+alert('تم استيراد الجرد بنجاح 💜')}catch(e){alert('الملف مو صحيح')}};
+r.readAsText(f);input.value=''}
+
 function picFor(d){
 let c={'وردي':'احمر','بنفسجي':'بنفسجي','أزرق':'ازرق','أخضر':'اخضر'}[d.name];
 let g={'حليب اللوز':'حليب','الزيتون الأسطوري':'زيتون','فوائد العسل':'عسل','ماء الأرز':'رز','الفحم الأسود':'اسود موازن','الأفوكادو والشيا':'افوكادو','ماء العنب':'عنب'}[d.name];
@@ -103,6 +127,7 @@ return f?`<img src="${encodeURI(f)}" onerror="this.outerHTML='🧴'">`:'🧴';
 }
 function uniq(a){return[...new Set(a)]}
 function total(d){return d.cartons*d.per+d.loose}
+function isDone(d){return d.cartons>0||d.per>0||d.loose>0}
 function show(id){["home","calc","full","edit","single"].forEach(x=>
 document.getElementById(x).classList.toggle("hide",x!=id))}
 function picker(prefix,boxId){
@@ -130,19 +155,22 @@ function renderBox(p,b){let d=current(p);if(!d)return;let i=data.indexOf(d);
 let head=`<div class="card"><div class="pic">${picFor(d)}</div>
 <b>${d.company} ← ${d.group} ← ${d.section} ← ${d.name}</b><br>`;
 document.getElementById(b).innerHTML=head+`
-كراتين <input class="num" type="number" value="${d.cartons}" onchange="data[${i}].cartons=+this.value;renderBox('${p}','${b}')">
-× قطع الكارتون <input class="num" type="number" value="${d.per}" onchange="data[${i}].per=+this.value;renderBox('${p}','${b}')">
-+ مفردة <input class="num" type="number" value="${d.loose}" onchange="data[${i}].loose=+this.value;renderBox('${p}','${b}')">
+كراتين <input class="num" type="number" value="${d.cartons}" onchange="data[${i}].cartons=+this.value;saveData();renderBox('${p}','${b}')">
+× قطع الكارتون <input class="num" type="number" value="${d.per}" onchange="data[${i}].per=+this.value;saveData();renderBox('${p}','${b}')">
++ مفردة <input class="num" type="number" value="${d.loose}" onchange="data[${i}].loose=+this.value;saveData();renderBox('${p}','${b}')">
 <div class="total">الإجمالي: ${d.cartons} × ${d.per} + ${d.loose} = ${total(d)} قطعة</div></div>`;
 }
-function renderFull(){fullList.innerHTML=data.map(d=>`
+function renderFull(mode){
+let list=mode=='all'?data:data.filter(isDone);
+fullList.innerHTML=list.length?list.map(d=>`
 <div class="card"><div class="pic">${picFor(d)}</div>
 <b>${d.company} ← ${d.group} ← ${d.section} ← ${d.name}</b><br>
 كراتين: ${d.cartons} × قطع الكارتون: ${d.per} | مفردة: ${d.loose}
-<div class="total">الإجمالي: ${total(d)} قطعة</div></div>`).join("")}
+<div class="total">الإجمالي: ${total(d)} قطعة</div></div>`).join("")
+:'<div class="card">بعد ما جردت أي ايتم</div>'}
+function printFull(mode){renderFull(mode);setTimeout(()=>window.print(),300)}
 picker("calc","calcBox");picker("edit","editBox");picker("single","singleBox");
 
-// ربط الصور تلقائياً
 const repo="drivereading6-svg/Raghad5";
 async function pics(folder){
 const r=await fetch(`https://api.github.com/repos/${repo}/contents/${folder}`);
