@@ -42,6 +42,7 @@ body{padding:90px 55px 70px;background:#fff;-webkit-print-color-adjust:exact;pri
 <button onclick="show('full');renderFull()">2- الجرد الكامل</button>
 <button onclick="show('edit')">3- تعديل الجرد</button>
 <button onclick="show('single')">4- جرد مفرد</button>
+<button onclick="if(confirm('متأكد تصفر كل الجرد؟')){localStorage.removeItem('jardData');location.reload()}">5- تصفير الجرد</button>
 </div>
 <div id="calc" class="hide"><button onclick="show('home')">رجوع</button>
 <div id="calcPick"></div><div id="calcBox"></div></div>
@@ -73,6 +74,12 @@ add("كوزمو","Cosmal Cure","شامبو","ضد القشرة رصاصي");
 .forEach(sec=>add("كوزمو","حجاب",sec,"حجاب"));
 add("كوزمو","Soft Wave","بالغين","Soft Wave بالغين");
 add("كوزمو","Soft Wave","Kids","Soft Wave Kids أطفال");
+
+// ذاكرة الموقع
+function saveData(){localStorage.setItem('jardData',JSON.stringify(data.map(d=>[d.cartons,d.per,d.loose])))}
+try{let saved=JSON.parse(localStorage.getItem('jardData')||'[]');
+saved.forEach((v,i)=>{if(data[i]){data[i].cartons=v[0]||0;data[i].per=v[1]||0;data[i].loose=v[2]||0}})}catch(e){}
+
 function picFor(d){
 let c={'وردي':'احمر','بنفسجي':'بنفسجي','أزرق':'ازرق','أخضر':'اخضر'}[d.name];
 let g={'حليب اللوز':'حليب','الزيتون الأسطوري':'زيتون','فوائد العسل':'عسل','ماء الأرز':'رز','الفحم الأسود':'اسود موازن','الأفوكادو والشيا':'افوكادو','ماء العنب':'عنب'}[d.name];
@@ -95,71 +102,4 @@ d.section=='عطر شعر'?'معطر شعر حجاب.jpg':d.section+' حجاب.j
 f=d.section=='Kids'?'SOFT WAVE CHILD اطفال.jpg':'SOFT WAVE NATURAL ADULT.jpg';
 }else if(d.group=='Cosmal Cure'){
 if(d.name=='أخضر فاتح')f=d.section=='شامبو'?'شامبو احضر فاتح تساقط.jpg':'بلسم أخضر فاتح تساقط.jpg';
-else if(d.name=='ضد القشرة رصاصي')f='شامبو رصاصي ضد القشرة.jpg';
-else if(d.section=='تيوب بديل زيت')f='بديل زيت '+c+'.jpg';
-else f=d.section+' '+c+'.jpg';
-}
-return f?`<img src="${encodeURI(f)}" onerror="this.outerHTML='🧴'">`:'🧴';
-}
-function uniq(a){return[...new Set(a)]}
-function total(d){return d.cartons*d.per+d.loose}
-function show(id){["home","calc","full","edit","single"].forEach(x=>
-document.getElementById(x).classList.toggle("hide",x!=id))}
-function picker(prefix,boxId){
-document.getElementById(prefix+"Pick").innerHTML=`
-<select id="${prefix}Company" onchange="fillGroup('${prefix}','${boxId}')">
-<option value="">اختر الشركة</option><option>گارنيه</option><option>كوزمو</option></select>
-<select id="${prefix}Group" onchange="fillSection('${prefix}','${boxId}')"></select>
-<select id="${prefix}Section" onchange="fillItem('${prefix}','${boxId}')"></select>
-<select id="${prefix}Item" onchange="renderBox('${prefix}','${boxId}')"></select>`;
-}
-function vals(p){return{c:document.getElementById(p+"Company").value,
-g:document.getElementById(p+"Group").value,s:document.getElementById(p+"Section").value,
-n:document.getElementById(p+"Item").value}}
-function fillGroup(p,b){let c=vals(p).c;
-document.getElementById(p+"Group").innerHTML=uniq(data.filter(d=>d.company==c).map(d=>d.group))
-.map(x=>`<option>${x}</option>`).join("");fillSection(p,b)}
-function fillSection(p,b){let v=vals(p);
-document.getElementById(p+"Section").innerHTML=uniq(data.filter(d=>d.company==v.c&&d.group==v.g).map(d=>d.section))
-.map(x=>`<option>${x}</option>`).join("");fillItem(p,b)}
-function fillItem(p,b){let v=vals(p);
-document.getElementById(p+"Item").innerHTML=data.filter(d=>d.company==v.c&&d.group==v.g&&d.section==v.s)
-.map(d=>`<option>${d.name}</option>`).join("");renderBox(p,b)}
-function current(p){let v=vals(p);return data.find(d=>d.company==v.c&&d.group==v.g&&d.section==v.s&&d.name==v.n)}
-function renderBox(p,b){let d=current(p);if(!d)return;let i=data.indexOf(d);
-let head=`<div class="card"><div class="pic">${picFor(d)}</div>
-<b>${d.company} ← ${d.group} ← ${d.section} ← ${d.name}</b><br>`;
-document.getElementById(b).innerHTML=head+`
-كراتين <input class="num" type="number" value="${d.cartons}" onchange="data[${i}].cartons=+this.value;renderBox('${p}','${b}')">
-× قطع الكارتون <input class="num" type="number" value="${d.per}" onchange="data[${i}].per=+this.value;renderBox('${p}','${b}')">
-+ مفردة <input class="num" type="number" value="${d.loose}" onchange="data[${i}].loose=+this.value;renderBox('${p}','${b}')">
-<div class="total">الإجمالي: ${d.cartons} × ${d.per} + ${d.loose} = ${total(d)} قطعة</div></div>`;
-}
-function renderFull(){fullList.innerHTML=data.map(d=>`
-<div class="card"><div class="pic">${picFor(d)}</div>
-<b>${d.company} ← ${d.group} ← ${d.section} ← ${d.name}</b><br>
-كراتين: ${d.cartons} × قطع الكارتون: ${d.per} | مفردة: ${d.loose}
-<div class="total">الإجمالي: ${total(d)} قطعة</div></div>`).join("")}
-picker("calc","calcBox");picker("edit","editBox");picker("single","singleBox");
-
-// ربط الصور تلقائياً
-const repo="drivereading6-svg/Raghad5";
-async function pics(folder){
-const r=await fetch(`https://api.github.com/repos/${repo}/contents/${folder}`);
-const d=await r.json();
-return d.filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.name)).map(f=>folder+"/"+f.name);
-}
-function rotate(el,list,sec){if(!list.length)return;let i=0;el.src=list[0];
-setInterval(()=>{i=(i+1)%list.length;el.style.opacity=0;
-setTimeout(()=>{el.src=list[i];el.style.opacity=1},800)},sec*1000)}
-(async()=>{
-let bgList=await pics("bg"),bi=0,b=document.getElementById("bgSlide");
-if(bgList.length){b.style.backgroundImage=`url(${bgList[0]})`;
-setInterval(()=>{bi=(bi+1)%bgList.length;b.style.opacity=0;
-setTimeout(()=>{b.style.backgroundImage=`url(${bgList[bi]})`;b.style.opacity=1},1500)},6000);}
-rotate(document.getElementById("cLove"),await pics("love"),4);
-rotate(document.getElementById("cHer"),await pics("her"),5);
-rotate(document.getElementById("cGrad"),await pics("grad"),6);
-rotate(document.getElementById("cGeneral"),await pics("general"),7);
-})();
-</script></body></html>
+else if(d.name=='ضد القشرة رصاصي')f='شامبو رصاصي ضد القشرة.jpg
