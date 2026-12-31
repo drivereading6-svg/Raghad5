@@ -1,42 +1,48 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>موقع الجرد</title>
+<title>رغودة</title>
 <style>
-body{font-family:sans-serif;margin:0;padding:115px 50px;color:#4a145a;background:linear-gradient(160deg,#f3e8ff,#ffe4f1 55%,#ffd6ec)}
+*{box-sizing:border-box}
+body{font-family:sans-serif;margin:0;padding:105px 50px;color:#4a145a;background:linear-gradient(160deg,#f3e8ff,#ffe4f1 55%,#ffd6ec)}
 #bgSlide{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center;transition:opacity 1.5s;pointer-events:none}
 #bgShade{position:fixed;inset:0;z-index:-1;background:rgba(255,240,248,.55);pointer-events:none}
 #pdfBg{display:none}
-.corner{position:fixed;width:92px;height:92px;object-fit:cover;border-radius:22px;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:5;pointer-events:none;transition:opacity .8s}
+.corner{position:fixed;width:76px;height:76px;max-width:76px;max-height:76px;object-fit:cover;border-radius:20px;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:5;pointer-events:none;transition:opacity .8s}
 #cLove{top:10px;right:10px}#cHer{top:10px;left:10px}
 #cGrad{bottom:10px;right:10px}#cGeneral{bottom:10px;left:10px}
-h1{text-align:center;color:#7b1fa2;text-shadow:0 2px #fff}
-button{background:linear-gradient(90deg,#8e24aa,#ec407a);color:#fff;border:0;padding:14px;border-radius:16px;font-size:17px;width:100%;margin:6px 0;box-shadow:0 4px 10px #d81b6033}
-.card{background:#ffffffd9;border:2px solid #f8bbd0;border-radius:18px;padding:14px;margin:10px 0}
-.pic{width:80px;height:80px;background:linear-gradient(145deg,#e1bee7,#f8bbd0);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}
-.pic img{width:80px;height:80px;object-fit:cover}
-input,select{width:100%;padding:12px;font-size:17px;margin:6px 0;border-radius:12px;border:2px solid #ce93d8;background:#fff;box-sizing:border-box}
+h1{text-align:center;color:#7b1fa2;text-shadow:0 2px #fff;font-size:42px}
+button{background:linear-gradient(90deg,#8e24aa,#ec407a);color:#fff;border:0;padding:15px;border-radius:16px;font-size:17px;width:100%;margin:7px 0;box-shadow:0 4px 10px #d81b6033;cursor:pointer;transition:transform .18s,box-shadow .18s,filter .18s}
+button:hover,button:focus{transform:translateY(-3px) scale(1.02);filter:brightness(1.12);box-shadow:0 10px 22px #d81b6055;outline:none}
+button:active{transform:scale(.96)}
+.card{background:#ffffffd9;border:2px solid #f8bbd0;border-radius:18px;padding:14px;margin:10px 0;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #d81b6033}
+.pic{width:80px;height:80px;max-width:80px;max-height:80px;background:linear-gradient(145deg,#e1bee7,#f8bbd0);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}
+.pic img{width:100%;height:100%;max-width:80px;max-height:80px;object-fit:cover;display:block}
+input,select{width:100%;padding:13px;font-size:17px;margin:7px 0;border-radius:14px;border:2px solid #ce93d8;background:#fff;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
+select:hover,input:hover{border-color:#ec407a;transform:scale(1.01)}
+select:focus,input:focus{outline:none;border-color:#8e24aa;box-shadow:0 0 0 4px #ec407a33;transform:scale(1.02)}
 .num{width:80px;text-align:center}.total{font-weight:bold;color:#c2185b;font-size:19px}
 .hide{display:none}
-.side{position:fixed;top:0;height:100%;width:42px;font-size:27px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:none}
+.side{position:fixed;top:0;height:100%;width:42px;font-size:25px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:none}
 .right{right:0}.left{left:0}
 #splash{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#8e24aa,#ec407a);color:#fff;font-size:42px;font-weight:bold;text-align:center;transition:opacity 1s}
 #splash small{font-size:34px;margin-top:15px}
 @media print{
 button,select,.side,#splash,.corner,#bgSlide,#bgShade,input[type=file]{display:none}
 body{padding:90px 55px 70px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#pdfBg{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-.card{background:rgba(255,255,255,.75)}
+#pdfBg{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.card{background:rgba(255,255,255,.75);box-shadow:none}
 }
 </style></head><body>
 <div id="bgSlide"></div><div id="bgShade"></div>
 <img id="pdfBg" src="90bc2c2fa10a93bf1714cda1c5839f35.jpg">
 <img class="corner" id="cLove"><img class="corner" id="cHer">
 <img class="corner" id="cGrad"><img class="corner" id="cGeneral">
-<div id="splash">احبج رغودة 💗<small>🌸🏍️💜</small></div>
-<div class="side right"><span>🌸</span><span>🏍️</span><span>🌷</span><span>💜</span><span>🌺</span><span>🏁</span></div>
-<div class="side left"><span>💗</span><span>🌹</span><span>🏍️</span><span>🌸</span><span>🪖</span><span>🌷</span></div>
-<h1>موقع الجرد</h1>
+<div id="splash">احبج رغودة 💗<small>💜💗💜</small></div>
+<div class="side right"><span>💜</span><span>💗</span><span>✨</span><span>💜</span><span>💗</span><span>✨</span></div>
+<div class="side left"><span>💗</span><span>✨</span><span>💜</span><span>💗</span><span>✨</span><span>💜</span></div>
+<h1>رغودة 💗</h1>
 <div id="home">
 <button onclick="show('calc')">1- حاسبة الايتمات</button>
 <button onclick="show('full');renderFull('done')">2- الجرد الكامل</button>
@@ -45,7 +51,7 @@ body{padding:90px 55px 70px;background:#fff;-webkit-print-color-adjust:exact;pri
 <button onclick="exportJSON()">5- تنزيل ملف JSON للجرد</button>
 <button onclick="document.getElementById('jsonFile').click()">6- استيراد ملف JSON</button>
 <input type="file" id="jsonFile" accept=".json,application/json" class="hide" onchange="importJSON(this)">
-<button onclick="if(confirm('متأكد تصفر كل الجرد؟')){localStorage.removeItem('jardData');location.reload()}">7- تصفير الجرد</button>
+<button onclick="resetAll()">7- تصفير الجرد</button>
 </div>
 <div id="calc" class="hide"><button onclick="show('home')">رجوع</button>
 <div id="calcPick"></div><div id="calcBox"></div></div>
@@ -82,7 +88,6 @@ add("كوزمو","Cosmal Cure","شامبو","ضد القشرة رصاصي");
 add("كوزمو","Soft Wave","بالغين","Soft Wave بالغين");
 add("كوزمو","Soft Wave","Kids","Soft Wave Kids أطفال");
 
-// ذاكرة JSON
 function saveData(){localStorage.setItem('jardData',JSON.stringify(data))}
 function loadData(arr){if(!Array.isArray(arr))return;
 arr.forEach(s=>{let d=data.find(x=>x.company==s.company&&x.group==s.group&&x.section==s.section&&x.name==s.name);
@@ -96,6 +101,12 @@ function importJSON(input){let f=input.files[0];if(!f)return;
 let r=new FileReader();r.onload=()=>{try{loadData(JSON.parse(r.result));
 alert('تم استيراد الجرد بنجاح 💜')}catch(e){alert('الملف مو صحيح')}};
 r.readAsText(f);input.value=''}
+function resetAll(){
+let code=prompt('ادخل رمز تصفير الجرد');
+if(code===null)return;
+if(code.trim()!=='202666'){alert('الرمز غلط، ما تصفر شي');return}
+if(!confirm('متأكد؟ راح يتصفر كل الجرد'))return;
+localStorage.removeItem('jardData');location.reload()}
 
 function picFor(d){
 let c={'وردي':'احمر','بنفسجي':'بنفسجي','أزرق':'ازرق','أخضر':'اخضر'}[d.name];
@@ -161,7 +172,7 @@ document.getElementById(b).innerHTML=head+`
 <div class="total">الإجمالي: ${d.cartons} × ${d.per} + ${d.loose} = ${total(d)} قطعة</div></div>`;
 }
 function renderFull(mode){
-let list=mode=='all'?data:data.filter(isDone);
+let list=mode=='all'?data:[STRIPPED]
 fullList.innerHTML=list.length?list.map(d=>`
 <div class="card"><div class="pic">${picFor(d)}</div>
 <b>${d.company} ← ${d.group} ← ${d.section} ← ${d.name}</b><br>
